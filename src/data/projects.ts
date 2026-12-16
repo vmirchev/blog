@@ -40,7 +40,7 @@ export interface Project {
   contribution?: string[];
   technicalChallenges?: string[];
   results?: string[];
-  overviewLink?: { intro: string; label: string; url: string };
+  overviewLinks?: { intro: string; label: string; url: string }[];
   personalComments?: string[];
   keyConcepts?: string[];
   technologies: string[];
@@ -52,6 +52,7 @@ export interface Project {
   image?: ProjectImage;
   imageCaption?: string;
   gallery?: ProjectImage[];
+  uniformGallery?: boolean;
   youtubeVideoId?: string;
   features?: ProjectFeature[];
   jamResults?: JamResults;
@@ -173,21 +174,35 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    title: "PetalPaws",
+    title: "Petal",
     slug: "flower-image-classification",
     year: 2026,
     shortDescription:
-      "A flower-classification ML project focused on PyTorch training, dataset quality, model evaluation, and understanding prediction errors.",
-    role: "Independent machine learning project",
+      "I curated a plant image dataset, trained a 23-class SigLIP2 classifier, and calibrated it to return ‘unknown’ when it can’t reliably identify a plant. I exported the model to ONNX and integrated it into Petal, where each identification drives a source-backed lookup of toxicity to cats.",
+    role: "Independent developer",
     longDescription: [
-      "PetalPaws studies the machine learning problem of recognizing flowers from images. I trained a PyTorch classifier, built a Gradio prototype, and used held-out data and my own photos to examine where its predictions fail.",
-      "My cat Misho's illness inspired the choice of subject. The work here centers on dataset preparation, training experiments, evaluation, and error analysis with tools such as Grad-CAM. Its model predicts flower classes; it does not classify plant toxicity.",
+      "My cat Misho got sick after drinking water from beneath a lily pot. He recovered after I took him to the vet, and the experience made me wonder if I could identify a plant from a photo and connect that identification to a toxicity reference.",
+      "When Petal identifies a plant, it looks up the predicted species in a source-backed catalog and shows what the references say about toxicity to cats. The lookup depends on the model’s identification, so a wrong identification can lead to misleading information.",
     ],
-    overviewLink: {
-      intro: "The original 16-class prototype is available as a",
-      label: "Gradio demo on Hugging Face",
-      url: "https://huggingface.co/spaces/vmmirchev/oxford-flowers-16-classifier",
-    },
+    githubUrl: "https://github.com/vmirchev/petal",
+    showSourceAfterOverview: true,
+    overviewLinks: [
+      {
+        intro: "I published the 23-class SigLIP2 model and the training and evaluation datasets on",
+        label: "my Hugging Face profile",
+        url: "https://huggingface.co/vmmirchev",
+      },
+      {
+        intro: "You can still try my",
+        label: "original 16-class Gradio prototype on Hugging Face",
+        url: "https://huggingface.co/spaces/vmmirchev/oxford-flowers-16-classifier",
+      },
+    ],
+    contribution: [
+      "I curated the Ornamental Plants 23 dataset, trained a 23-class SigLIP2 model, and exported it to ONNX. I calibrated the model’s rejection threshold so it can return an unknown result when it declines to identify a plant.",
+      "I built a FastAPI backend with durable PostgreSQL queues and workers for thumbnail generation, classification, and photo deletion. A native Android app built with Jetpack Compose and a server-rendered PHP web client use the same API.",
+      "I added Prometheus and Grafana monitoring for API and queue health, shadow evaluation to compare a candidate model against the active model without changing user-facing results, and CI for the backend tests.",
+    ],
     storyLinks: [
       {
         title: "What 95% Accuracy Didn’t Tell Me About My Flower Classifier",
@@ -197,21 +212,9 @@ export const projects: Project[] = [
         title: "My Model Was 99% Confident. And Wrong.",
         url: "/blog/my-model-was-99-percent-confident-and-wrong/",
       },
-      {
-        title: "Data Collection",
-        status: "Done; blog post coming soon",
-      },
-      {
-        title: "Building a system around the model",
-        status: "In progress",
-      },
-      {
-        title: "Mobile application for a client",
-        status: "In progress",
-      },
     ],
     personalComments: [
-      "The project is in progress and will be released in Q4 2026. Details coming soon.",
+      "I published Petal’s source on GitHub under the MIT license. To start the complete browser demo locally, run `bash run-local.sh` from the repository root. You can sign in, upload a photo, view the result, and delete the photo. I plan to record a YouTube walkthrough later.",
     ],
     technologies: ["Python", "PyTorch", "FastAPI", "Docker"],
     category: "Machine Learning",
@@ -221,7 +224,64 @@ export const projects: Project[] = [
       width: 1200,
       height: 800,
     },
+    uniformGallery: true,
     gallery: [
+      {
+        src: "/images/petal/web-upload.webp",
+        alt: "Petal’s My plants page with an Anthurium photo ready to upload",
+        width: 2372,
+        height: 1710,
+        caption: "Uploading a plant photo in the Petal web client.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/web-results.webp",
+        alt: "Petal’s saved photos show one unknown plant and two identifications with linked toxicity sources",
+        width: 2364,
+        height: 1692,
+        caption: "The saved photos view shows both unknown and identified plants.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/petal-architecture.svg",
+        alt: "Petal architecture linking the PHP and Android clients, FastAPI replicas, PostgreSQL, private storage, and inference workers",
+        width: 760,
+        height: 795,
+        caption: "The Petal backend and its background workers.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/dataset-workflow.svg",
+        alt: "Dataset workflow from image collection and PlantNet suggestions through human review and versioned export",
+        width: 340,
+        height: 550,
+        caption: "How I prepared and reviewed images for the dataset.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/dataset-photo-review.webp",
+        alt: "Plant Photo Review dashboard with three Anthurium images awaiting review",
+        width: 2476,
+        height: 1518,
+        caption: "Reviewing candidate images and labels before adding them to the dataset.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/dataset-folder-labeling.webp",
+        alt: "Plant Photo Review dashboard showing a completed PlantNet labeling job",
+        width: 2482,
+        height: 1520,
+        caption: "Generating candidate labels with PlantNet, one folder at a time.",
+        fit: "contain",
+      },
+      {
+        src: "/images/petal/dataset-tool-architecture.webp",
+        alt: "Dataset tool architecture showing a Flask app, background jobs, photo sources, and storage",
+        width: 2046,
+        height: 1120,
+        caption: "The dataset tool connects image collection, review, storage, and export.",
+        fit: "contain",
+      },
       {
         src: "/images/cozy-pytorch-ninja-coding-den.png",
         alt: "Illustration of a PyTorch coding scene with a cat and lilies",
@@ -251,6 +311,33 @@ export const projects: Project[] = [
       },
     ],
     featured: true,
+  },
+  {
+    title: "Blog Text-to-Speech",
+    slug: "blog-text-to-speech",
+    year: 2026,
+    shortDescription:
+      "I added audio narration to my Astro blog. When I push to main, GitHub Actions uses Kokoro to generate missing or outdated MP3s and publishes them with the site.",
+    longDescription: [
+      "I wanted readers to be able to listen to my posts. I wrote a Python script that turns Markdown into short passages for Kokoro, keeping sentences intact and skipping things like code blocks, image captions, and bare URLs.",
+      "On a push to main, my GitHub Actions workflow uses a hash of the prepared text and audio settings to check whether each published post needs fresh narration. It generates missing or changed MP3s, commits the audio and its manifest, then builds and deploys the Astro site. Readers can play the narration directly on the article page.",
+    ],
+    overviewLinks: [
+      {
+        intro: "I wrote about the workflow and my voice-cloning experiments in",
+        label: "I Tried Giving My Blog My Own Voice. Things Got Weird",
+        url: "/blog/i-tried-giving-my-blog-my-own-voice-things-got-weird/",
+      },
+    ],
+    technologies: ["Kokoro", "Python", "GitHub Actions", "Astro"],
+    category: "AI Engineering",
+    image: {
+      src: "/images/blog-text-to-speech-cover.webp",
+      alt: "A manuscript page transforms into an amber audio waveform under a desk lamp",
+      width: 1536,
+      height: 1024,
+    },
+    featured: false,
   },
   {
     title: "ML From Scratch",

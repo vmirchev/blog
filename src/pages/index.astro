@@ -17,9 +17,9 @@ const pickProjects = (slugs: string[]): Project[] =>
     .map((slug) => projectBySlug.get(slug))
     .filter((project): project is Project => project !== undefined);
 const mlProjects = pickProjects([
-  "petsafe-plants",
-  "ml-from-scratch",
+  "flower-image-classification",
   "ieee-cis-fraud-detection",
+  "petsafe-plants",
 ]);
 const productionProjects = pickProjects([
   "candy-champions",
@@ -60,7 +60,7 @@ const skillGroups = [
 <BaseLayout
   title={`${site.name} — Software Engineer & Machine Learning`}
   description={`${site.name} is a software engineer with 15+ years of production development experience, currently focused on machine learning engineering and end-to-end ML systems.`}
-  image="/images/ml-from-scratch-cover.webp"
+  image={mlProjects[0]?.image?.src}
 >
   <div class="shell home-shell">
     <section class="home-hero" aria-labelledby="home-title">
@@ -80,15 +80,14 @@ const skillGroups = [
           15+ years of production development experience.
         </p>
         <p class="home-hero-intro">
-          Software engineer with a background in game development, mobile
-          applications, and backend systems, now focused on machine learning
-          engineering. I build end-to-end ML projects spanning data preparation,
-          training, evaluation, and model serving.
+          I build machine learning systems from dataset curation and model
+          training through evaluation, inference, and the applications people
+          use. My background is in shipping games, mobile apps, and backend systems.
         </p>
         <p class="home-hero-proof">
-          15+ years engineering <span aria-hidden="true">·</span> Production
-          games &amp; mobile apps <span aria-hidden="true">·</span> Python{" "}
+          Python{" "}
           <span aria-hidden="true">·</span> PyTorch{" "}
+          <span aria-hidden="true">·</span> ONNX{" "}
           <span aria-hidden="true">·</span> FastAPI{" "}
           <span aria-hidden="true">·</span> Docker
         </p>
@@ -180,15 +179,14 @@ const skillGroups = [
 
     <Section
       id="machine-learning"
-      eyebrow="Current focus / AI & Machine Learning"
       title="Selected AI & Machine Learning Projects"
       linkHref="/projects/"
       linkLabel="All projects"
     >
       <p class="home-section-intro">
-        Practical work across model development, evaluation, and inference —
-        from image classification and plant investigation to neural networks and
-        fraud detection.
+        A plant classifier I trained and integrated into a full application, a
+        reproducible fraud detection pipeline evaluated on later transactions,
+        and a live computer vision demo for photos with multiple plants.
       </p>
       <div class="card-grid home-project-grid home-ml-grid">
         {mlProjects.map((project) => (

@@ -1,0 +1,5 @@
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Link "</site-info.json>; rel=\"describedby\"; type=\"application/json\""
+  </Files>
+</IfModule>

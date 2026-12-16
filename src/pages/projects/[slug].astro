@@ -15,6 +15,7 @@ interface Props {
 const { project } = Astro.props;
 const personalComments = project.personalComments ?? [];
 const hasPersonalComments = personalComments.length > 0;
+const GalleryImageFrame = project.uniformGallery ? "a" : "div";
 ---
 
 <BaseLayout
@@ -76,19 +77,19 @@ const hasPersonalComments = personalComments.length > 0;
       {project.longDescription.map((paragraph) => (
         <p>{paragraph}</p>
       ))}
-      {project.overviewLink && (
+      {project.overviewLinks?.map((link) => (
         <p>
-          {project.overviewLink.intro}{" "}
+          {link.intro}{" "}
           <a
-            href={project.overviewLink.url}
+            href={link.url}
             target="_blank"
             rel="noopener noreferrer"
           >
-            {project.overviewLink.label}
+            {link.label}
           </a>
           {"."}
         </p>
-      )}
+      ))}
       {project.keyConcepts && (
         <>
           <h2>Key concepts</h2>
@@ -311,26 +312,58 @@ const hasPersonalComments = personalComments.length > 0;
             <h2 id="gallery-title">More visuals</h2>
           </div>
         </div>
-        <div class="project-gallery-grid">
+        <div
+          class:list={[
+            "project-gallery-grid",
+            { "project-gallery-grid--uniform": project.uniformGallery },
+          ]}
+        >
           {project.gallery.map((image) => (
             <figure>
-              <img
-                class:list={{
-                  "project-gallery-image--portrait": image.height > image.width,
-                  "project-gallery-image--wide": image.width / image.height > 2,
-                  "project-gallery-image--contain": image.fit === "contain",
-                }}
-                src={image.src}
-                alt={image.alt}
-                width={image.width}
-                height={image.height}
-                loading="lazy"
-                decoding="async"
-              />
+              <GalleryImageFrame
+                class="project-gallery-frame"
+                href={project.uniformGallery ? image.src : undefined}
+                aria-haspopup={project.uniformGallery ? "dialog" : undefined}
+                aria-label={project.uniformGallery
+                  ? `View full-size image: ${image.alt}`
+                  : undefined}
+              >
+                <img
+                  class:list={{
+                    "project-gallery-image--portrait":
+                      image.height > image.width,
+                    "project-gallery-image--wide":
+                      image.width / image.height > 2,
+                    "project-gallery-image--contain": image.fit === "contain",
+                  }}
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </GalleryImageFrame>
               {image.caption && <figcaption>{image.caption}</figcaption>}
             </figure>
           ))}
         </div>
+        {project.uniformGallery && (
+          <dialog
+            class="project-gallery-preview"
+            aria-label="Gallery image preview"
+          >
+            <div class="project-gallery-preview-content">
+              <form method="dialog" class="project-gallery-preview-actions">
+                <button type="submit" autofocus>Close</button>
+              </form>
+              <figure>
+                <div class="project-gallery-preview-media"></div>
+                <figcaption hidden></figcaption>
+              </figure>
+            </div>
+          </dialog>
+        )}
       </section>
     )}
     {(project.results ||
@@ -384,4 +417,67 @@ const hasPersonalComments = personalComments.length > 0;
       </section>
     )}
   </div>
+
+  <script>
+    const preview = document.querySelector<HTMLDialogElement>(
+      ".project-gallery-preview",
+    );
+    const gallery = preview?.closest(".project-gallery");
+    const media = preview?.querySelector(".project-gallery-preview-media");
+    const caption = preview?.querySelector("figcaption");
+
+    if (
+      preview &&
+      gallery &&
+      media &&
+      caption &&
+      typeof preview.showModal === "function"
+    ) {
+      const previewImage = new Image();
+      media.append(previewImage);
+      let opener: HTMLAnchorElement | undefined;
+
+      gallery.addEventListener("click", (event) => {
+        if (!(event instanceof MouseEvent) || !(event.target instanceof Element)) {
+          return;
+        }
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        const link = event.target.closest<HTMLAnchorElement>(
+          "a.project-gallery-frame",
+        );
+        const thumbnail = link?.querySelector("img");
+        if (!link || !thumbnail) return;
+
+        const description = link
+          .closest("figure")
+          ?.querySelector("figcaption")
+          ?.textContent?.trim();
+        previewImage.src = link.href;
+        previewImage.alt = thumbnail.alt;
+        caption.textContent = description ?? "";
+        caption.hidden = !description;
+        preview.showModal();
+        opener = link;
+        event.preventDefault();
+      });
+
+      preview.addEventListener("click", (event) => {
+        if (event.target === preview) preview.close();
+      });
+
+      preview.addEventListener("close", () => {
+        opener?.focus({ preventScroll: true });
+      });
+    }
+  </script>
 </BaseLayout>
