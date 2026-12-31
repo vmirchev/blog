@@ -24,6 +24,10 @@
     "what-95-percent-accuracy-didnt-tell-me-about-my-flower-classifier": {
       "fingerprint": "39a21af1d426816b5d1be40550c89e205c2257cc6641d56593e0be956ac20bbd",
       "file": "what-95-percent-accuracy-didnt-tell-me-about-my-flower-classifier.mp3"
+    },
+    "why-a-pretrained-model-is-not-enough": {
+      "fingerprint": "f1d00baaf8e7ec76b356f178e8b182d20558b118065126abe9e8f6965bd48862",
+      "file": "why-a-pretrained-model-is-not-enough.mp3"
     }
   }
 }
