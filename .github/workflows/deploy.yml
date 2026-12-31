@@ -21,9 +21,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -37,7 +37,7 @@ jobs:
           SITE_EMAIL: hello@example.invalid
         run: npm run build
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: portfolio-dist
           path: dist/
@@ -51,7 +51,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           ref: main
           persist-credentials: true
@@ -62,7 +62,7 @@ jobs:
 
       - name: Set up Python
         if: steps.audio.outputs.needs_generation == 'true'
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -71,7 +71,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y espeak-ng ffmpeg libsndfile1
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          # spaCy's curated-transformers dependency still uses torch.jit.script.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu 'torch<2.16'
           python -m pip install kokoro==0.9.4 soundfile
 
       - name: Sync blog narration
@@ -91,7 +92,7 @@ jobs:
           fi
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -117,7 +118,7 @@ jobs:
         run: npm run build
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: portfolio-dist
           path: dist/

@@ -9,7 +9,8 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/*
 
 # CPU-only PyTorch keeps the image smaller than the default Linux CUDA wheels.
-RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch \
+# spaCy's curated-transformers dependency still uses torch.jit.script.
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch<2.16' \
     && python -m pip install --no-cache-dir kokoro==0.9.4 soundfile
 
 WORKDIR /app
